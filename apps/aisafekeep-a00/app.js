@@ -1,5 +1,6 @@
 // © 2026 SP Data Consultancy Ltd. Help clip A00 "AI SafeKeep in 3 minutes" (Running It All help-content lane).
-// Home → the free AI check → results → Starter Pack → what Protect adds. Assess plan, a brand-new owner.
+// Home → the free AI check → results → Starter Pack → what Protect adds.
+// The Short (about a minute) is Home, the check, results and the outro (Stuart, 2 Dec 2026). Assess plan, a brand-new owner.
 // Script agreed with Stuart, 26 Nov 2026; check line updated for the 0.30.0 starting question and 12-month screen (2 Dec 2026). Shared settings and the demo server: apps/aisafekeep-shared.
 const settings = require('../aisafekeep-shared/common.js');
 
@@ -8,7 +9,7 @@ module.exports = settings('assess', 8816, {
   tagline: 'AI SafeKeep in 3 minutes',
 
   scenes: [
-    { id: 'intro', card: 'intro', title: 'AI SafeKeep in 3 minutes',
+    { id: 'intro', short: false, card: 'intro', title: 'AI SafeKeep in 3 minutes',
       say: "AI SafeKeep helps small businesses make AI work safely. In the next few minutes, we'll show you where you land, the free AI check, your results, the Starter Pack, and what Protect adds." },
 
     { id: 'home', title: 'Home', label: 'Home',
@@ -37,7 +38,7 @@ module.exports = settings('assess', 8816, {
         await h.scrollTo('text=Your AI Pathway', 'start', 16); await h.wait(2400);
       } },
 
-    { id: 'pack', title: 'Your Starter Pack', label: 'Starter Pack',
+    { id: 'pack', short: false, title: 'Your Starter Pack', label: 'Starter Pack',
       say: "The Starter Pack is five short activities: your tools list, data traffic lights, top time-savers, three golden rules and a prompt guide. Each takes a few minutes, and together they print as a pack for your team.",
       run: async (p, h) => {
         await h.go('pack'); await h.wait(1800); await h.snap();
@@ -49,7 +50,7 @@ module.exports = settings('assess', 8816, {
         await h.scrollTo('text=To sort', 'start', 16); await h.wait(1500);
       } },
 
-    { id: 'protect', title: 'What Protect adds', label: 'What Protect adds',
+    { id: 'protect', short: false, title: 'What Protect adds', label: 'What Protect adds',
       say: "Protect adds your AI policy, drafted from your answers. It's a draft you edit and approve, not legal advice. It also brings approved templates, a staff guide with practice, read-and-agree links for each person, AI MOT settings checks, and an evidence map showing the guidance your set-up lines up with.",
       run: async (p, h) => {
         await h.go('policy'); await h.wait(2400); await h.snap();
@@ -57,7 +58,7 @@ module.exports = settings('assess', 8816, {
         await h.scrollTo('text=Your proof, also in Protect', 'center'); await h.wait(2000);
       } },
 
-    { id: 'plans', card: 'text', title: 'Three plans', kicker: 'Plans',
+    { id: 'plans', short: false, card: 'text', title: 'Three plans', kicker: 'Plans',
       heading: 'Assess, Protect and Enable',
       lines: ['Assess: see where you stand', 'Protect: make AI safe and controlled', "Enable: your AI Officer's ongoing support"],
       say: 'Assess is free: the check, your results and the Starter Pack. Protect makes AI safe and controlled, and keeps it live. Enable is ongoing support from your AI Officer. And on every plan, you can Talk to us.' },
