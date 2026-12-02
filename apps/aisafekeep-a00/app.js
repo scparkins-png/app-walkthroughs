@@ -1,6 +1,6 @@
 // © 2026 SP Data Consultancy Ltd. Help clip A00 "AI SafeKeep in 3 minutes" (Running It All help-content lane).
 // Home → the free AI check → results → Starter Pack → what Protect adds. Assess plan, a brand-new owner.
-// Script agreed with Stuart, 26 Nov 2026. Shared settings and the demo server: apps/aisafekeep-shared.
+// Script agreed with Stuart, 26 Nov 2026; check line updated for the 0.30.0 starting question and 12-month screen (2 Dec 2026). Shared settings and the demo server: apps/aisafekeep-shared.
 const settings = require('../aisafekeep-shared/common.js');
 
 module.exports = settings('assess', 8816, {
@@ -20,10 +20,10 @@ module.exports = settings('assess', 8816, {
       } },
 
     { id: 'check', title: 'The free AI check', label: 'AI check',
-      say: "The check is twelve plain questions, about ten minutes. It starts with where you are with AI today, which becomes your goal. Then it's one question per screen, and earlier answers skip or reword later ones. Not sure is a fine answer. We keep your answers, never your prompts or conversations.",
+      say: "The check is about twelve plain questions, about ten minutes. It starts with where you are with AI today. Then it's one question per screen, and earlier answers skip or reword later ones. Not sure is a fine answer. At the end, you say where you'd like to be in twelve months. We keep your answers, never your prompts or conversations.",
       run: async (p, h) => {
         await h.tap('text=Start the AI check'); await p.waitForLoadState(); await h.wait(2200); await h.snap();
-        await h.tap('label:has-text("We use AI tools, but not in our business systems")'); await h.wait(800);
+        await h.tap('label:has-text("mostly on our own accounts")'); await h.wait(800);
         await h.tap('button:has-text("Start")'); await p.waitForLoadState(); await h.wait(3600);
         await h.tap('label:has-text("Partly")'); await p.waitForLoadState(); await h.wait(3600);
         await h.tap('label:has-text("Partly")'); await p.waitForLoadState(); await h.wait(1800);
@@ -32,7 +32,7 @@ module.exports = settings('assess', 8816, {
     { id: 'results', title: 'Your results', label: 'Your results',
       say: "Your results show each area as All good, Take a look, or Act now. Here, what's safe to put in needs acting on now. Your top three next steps show what to fix first, and the AI Pathway shows how far you are with AI. Not every business needs to go further than stage one.",
       run: async (p, h) => {
-        await h.go('__demo/finish'); await h.wait(3400); await h.snap();
+        await h.go('__demo/finish?goal=1'); await h.wait(3400); await h.snap();
         await h.scrollTo('text=Your top 3 next steps', 'start', 16); await h.wait(3600);
         await h.scrollTo('text=Your AI Pathway', 'start', 16); await h.wait(2400);
       } },

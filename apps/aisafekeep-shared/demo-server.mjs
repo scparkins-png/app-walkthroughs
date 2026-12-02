@@ -10,7 +10,8 @@
 //   /__demo/health          ready check for the recorder
 //   /__demo/new             a brand-new owner with nothing done yet (a fresh one each visit)
 //   /__demo/signin          the owner of the ready-made demo business
-//   /__demo/finish          answers the rest of the AI check for whoever is signed in, then opens Results
+//   /__demo/finish          answers the rest of the AI check for whoever is signed in and opens the 12-month screen
+//   /__demo/finish?goal=1   …and answers that screen too, then opens Results
 //   /__demo/plan?tier=      changes the signed-in business's plan (free | paid | build | managed), as a test account
 import http from 'node:http';
 import fs from 'node:fs';
@@ -70,7 +71,8 @@ const SESSION = 'ap_session';
 // --- The invented business ---------------------------------------------------------------------------
 const BUSINESS = 'Larkfield Bookkeeping Ltd';
 const OWNER = 'sam@larkfield-bookkeeping.example';
-const START = 'tools_only'; // "We use AI tools, but not in our business systems"
+const START = 'chat_own'; // "Some of us use AI chat tools … mostly on our own accounts" (0.30.0 ladder)
+const GOAL = 'stage2'; // 12 months: "Using the AI built into our systems"
 // Preset check answers (any not asked for this starting point are ignored by the app's own flow).
 const ANSWERS = { t1: 'partly', t2: 'partly', t3: 'partly', d1: 'partly', d2: 'no', d3: 'partly', p1: 'no', p2: 'unsure', p3: 'yes', o1: 'yes', o2: 'yes', o3: 'na', o4: 'yes' };
 
@@ -89,7 +91,8 @@ async function accountFor(jar) {
 }
 
 // Answer whatever the check still asks, using the app's own forms (start first if needed).
-async function finishCheck(jar) {
+// With withGoal, also answers the last screen (where they want to be in 12 months); otherwise it stops there.
+async function finishCheck(jar, withGoal = true) {
   let r = await call('/check', { jar });
   if (r.status === 200 && /action="\/check\/start"/.test(await r.text())) r = await post('/check/start', { start: START }, jar);
   for (let i = 0; i < 20; i++) {
@@ -98,6 +101,7 @@ async function finishCheck(jar) {
     if (!m) break;
     r = await post(`/check/q/${m[1]}`, { answer: ANSWERS[m[1]] || 'yes' }, jar);
   }
+  if (withGoal) await post('/check/goal', { goal: GOAL }, jar);
 }
 
 async function build() {
@@ -137,7 +141,7 @@ http.createServer(async (req, res) => {
       const r = await post('/admin/link', { a: String(acc.id) }, admin);
       return send(res, `/signin?t=${(await r.text()).match(/\/signin\?t=([a-f0-9]+)/)[1]}`);
     }
-    if (u.pathname === '/__demo/finish') { await finishCheck(jar); return send(res, '/results', false); }
+    if (u.pathname === '/__demo/finish') { const g = u.searchParams.has('goal'); await finishCheck(jar, g); return send(res, g ? '/results' : '/check/goal', false); }
     if (u.pathname === '/__demo/plan') {
       const acc = await accountFor(jar);
       if (acc) await post('/admin/plan', { b: String(acc.business_id), tier: u.searchParams.get('tier') || 'free', source: 'test' }, admin);

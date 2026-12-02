@@ -1,6 +1,6 @@
 // © 2026 SP Data Consultancy Ltd. Help clip A03 "The free AI check" (Running It All help-content lane).
 // No intro card: starts on the task and ends on the results, then the outro. Assess plan, a brand-new owner.
-// Script agreed with Stuart, 26 Nov 2026. Shared settings and the demo server: apps/aisafekeep-shared.
+// Script agreed with Stuart, 26 Nov 2026; updated for the 0.30.0 starting question and 12-month screen (2 Dec 2026). Shared settings and the demo server: apps/aisafekeep-shared.
 const settings = require('../aisafekeep-shared/common.js');
 
 module.exports = settings('assess', 8817, {
@@ -9,11 +9,11 @@ module.exports = settings('assess', 8817, {
 
   scenes: [
     { id: 'start', title: 'Where are you with AI?', label: 'Starting question',
-      say: 'The free AI check starts with one question: where is your business with AI today? Pick the closest answer. It becomes your goal, and it tailors what follows.',
+      say: 'The free AI check starts with one question: where is your business with AI today? Pick the closest answer, and it tailors the questions that follow.',
       run: async (p, h) => {
         await h.go('__demo/new'); await h.wait(600);
         await h.tap('text=Start the AI check'); await p.waitForLoadState(); await h.wait(2400); await h.snap();
-        await h.tap('label:has-text("We use AI tools, but not in our business systems")'); await h.wait(1200);
+        await h.tap('label:has-text("mostly on our own accounts")'); await h.wait(1200);
         await h.tap('button:has-text("Start")'); await p.waitForLoadState(); await h.wait(800);
       } },
 
@@ -34,9 +34,10 @@ module.exports = settings('assess', 8817, {
       } },
 
     { id: 'results', title: 'Your results', label: 'Your results',
-      say: 'Answer the last question, and your results appear: four key areas in red, amber or green, your top three next steps, and your stage on the AI Pathway.',
+      say: 'At the end, say where you\'d like to be in twelve months. Then your results appear: four key areas in red, amber or green, your top three next steps, and your stage on the AI Pathway.',
       run: async (p, h) => {
-        await h.go('__demo/finish'); await h.wait(2600); await h.snap();
+        await h.go('__demo/finish'); await h.wait(2400);
+        await h.tap('label:has-text("Using the AI built into our systems")'); await p.waitForLoadState(); await h.wait(2200); await h.snap();
         await h.scrollTo('text=Your top 3 next steps', 'start', 16); await h.wait(2600);
         await h.scrollTo('text=Your AI Pathway', 'start', 16); await h.wait(1800);
       } },
