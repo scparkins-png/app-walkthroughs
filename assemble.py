@@ -8,7 +8,7 @@ import json, os, re, subprocess, sys
 app_dir, work, out_dir = (os.path.abspath(a) for a in sys.argv[1:4])
 os.makedirs(out_dir, exist_ok=True)
 app = json.loads(subprocess.check_output(['node', '-e',
-    "const a=require(process.argv[1]);console.log(JSON.stringify({name:a.name,scenes:a.scenes.map(s=>({id:s.id,say:s.say,card:s.card||null,short:s.short!==false}))}))",
+    "const a=require(process.argv[1]);console.log(JSON.stringify({name:a.name,scenes:a.scenes.map(s=>({id:s.id,say:s.say,card:s.card||null,clip:s.clip||null,short:s.short!==false}))}))",
     os.path.join(app_dir, 'app.js')]))
 timings = json.load(open(os.path.join(work, 'timings.json')))
 voice = json.load(open(os.path.join(work, 'voice', 'durations.json')))
@@ -30,7 +30,28 @@ def segment(scene, fmt):
     wav = os.path.join(work, 'voice', sid + '.wav')
     out = os.path.join(segs, f'{fmt}-{sid}.mp4')
     audio = f'[a0]adelay={int(lead*1000)}|{int(lead*1000)},apad,atrim=0:{dur:.3f}[a]'
-    if scene['card']:
+    if scene['card'] == 'clip':
+        # Recorded footage (e.g. Zoho's own screen): crop, blur the listed boxes for their time ranges,
+        # cut the segments, fit it into the frame drawn by cards.js and hold the last frame to the end.
+        c, box = scene['clip'], layout['clips'][sid][fmt]
+        cx, cy, cw, ch = c['crop']
+        f, v = [f'[1:v]crop={cw}:{ch}:{cx}:{cy},setsar=1,format=gbrp[c0]'], 'c0'
+        for i, (x, y, w, h, t0, t1) in enumerate(c.get('blur', [])):
+            f.append(f"[{v}]split[m{i}][b{i}];[b{i}]crop={w}:{h}:{x - cx}:{y - cy},scale={max(2, w // 14)}:{max(2, h // 14)}:flags=area,scale={w}:{h}:flags=bilinear,gblur=sigma=4[bb{i}];"
+                     f"[m{i}][bb{i}]overlay={x - cx}:{y - cy}:enable='between(t,{t0},{t1})'[c{i + 1}]")
+            v = f'c{i + 1}'
+        n = len(c['segments'])
+        f.append(f'[{v}]split={n}' + ''.join(f'[s{i}]' for i in range(n)) if n > 1 else f'[{v}]null[s0]')
+        for i, (a, b) in enumerate(c['segments']):
+            f.append(f'[s{i}]trim={a}:{b},setpts=PTS-STARTPTS[t{i}]')
+        f.append(''.join(f'[t{i}]' for i in range(n)) + f"concat=n={n}:v=1:a=0,fps={FPS},format=yuv444p,scale={box['w']}:{box['h']}:flags=lanczos,"
+                 f"tpad=stop_mode=clone:stop_duration=600[clip]")
+        png = os.path.join(cards, f'clip-{sid}-{fmt}.png')
+        f.append(f"[0]format=yuv420p[bg];[bg][clip]overlay={box['x']}:{box['y']}:shortest=0,format=yuv420p,fade=t=in:st=0:d=0.35[v]")
+        f.append(f'[2]aformat=channel_layouts=stereo,volume=4dB[a0];{audio}')
+        run(['ffmpeg', '-y', '-loop', '1', '-framerate', str(FPS), '-i', png, '-i', c['file'], '-i', wav,
+             '-filter_complex', ';'.join(f), '-map', '[v]', '-map', '[a]', '-t', f'{dur:.3f}', *ENC, out])
+    elif scene['card']:
         png = os.path.join(cards, f"text-{sid}-{fmt}.png" if scene['card'] == 'text' else f"{scene['card']}-{fmt}.png")
         fade = (f"fade=t=in:st=0:d=0.35" if scene['card'] in ('intro', 'text') else f"fade=t=out:st={dur-0.5:.3f}:d=0.5")
         run(['ffmpeg', '-y', '-loop', '1', '-framerate', str(FPS), '-i', png, '-i', wav,

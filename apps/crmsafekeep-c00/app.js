@@ -54,10 +54,9 @@ module.exports = settings('monitor', 8814, {
       } },
 
     // Stuart is recording Zoho's real sign-in and Accept screens; until then this card stands in.
-    { id: 'zoho', card: 'text', title: "On Zoho's own page", kicker: 'On Zoho',
-      heading: "Sign in on Zoho's own page, then click Accept",
-      lines: ['We never see your password', 'Read-only access'],
-      say: "Zoho's own sign-in page opens, so we never see your password. Sign in, and click Accept. That gives us read-only access." },
+    { id: 'zoho', card: 'clip', title: "On Zoho's own page", label: "Zoho's own page",
+      clip: settings.zohoClip([[0.5, 3.8], [4.0, 9.0], [15.0, 15.9]]),
+      say: "Zoho's own page opens, so we never see your password. Choose your organisation, tick the box, and click Accept. That gives us read-only access." },
 
     { id: 'first', title: 'Your first check', label: 'First check',
       say: "You're back with us, and we run your first check straight away.",

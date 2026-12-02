@@ -162,7 +162,11 @@ async function recordScene(page, scene, dir, shotPath) {
   fs.mkdirSync(path.join(work, 'shots'), { recursive: true });
   let page = null, pageState = null;
   for (const scene of app.scenes) {
-    if (scene.card) { timings[scene.id] = { card: true, duration: +(LEAD + durations[scene.id] + TAIL + 0.3).toFixed(3) }; continue; }
+    if (scene.card) {
+      // A recorded clip (card: 'clip') lasts at least as long as its footage; the last frame holds while the voice finishes.
+      const clipLen = scene.clip ? scene.clip.segments.reduce((t, [a, b]) => t + b - a, 0) + 0.6 : 0;
+      timings[scene.id] = { card: true, duration: +Math.max(LEAD + durations[scene.id] + TAIL + 0.3, clipLen).toFixed(3) }; continue;
+    }
     const want = scene.state || 'demo';
     if (want !== pageState) {
       if (page) await page.context().close();

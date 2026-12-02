@@ -27,7 +27,23 @@ const badge = (label) => `addEventListener('DOMContentLoaded', () => {
   document.body.appendChild(b);
 });`;
 
-module.exports = function settings(plan, port, extra) {
+// Stuart's own recording of Zoho's real organisation picker and Accept screen (laptop, 2 Dec 2026),
+// for help clips (card: 'clip'). The raw file stays out of the repo (private/ is git-ignored): it shows
+// his real organisation names, which are blurred here, and his real dashboard after Accept, which is
+// never used. Times are seconds in the raw file; blur boxes are x, y, w, h in its 1438 x 1142 pixels.
+const ZOHO_REC = path.join(__dirname, 'private', 'zoho-consent-raw.mp4');
+const zohoClip = (segments) => ({
+  file: ZOHO_REC, crop: [0, 0, 1360, 1040], segments,
+  blur: [
+    [690, 494, 260, 50, 0, 3.95],    // picker: production organisation
+    [690, 584, 200, 48, 0, 3.95],    // picker: sandbox
+    [690, 674, 160, 48, 0, 3.95],    // picker: developer account
+    [254, 400, 226, 48, 3.95, 99],   // Accept screen: organisation under "CRM"
+  ],
+  pill: "Zoho's own screen",
+});
+
+const settings = function settings(plan, port, extra) {
   return {
     repo: 'scparkins-png/crm-safekeep',
     url: 'crmsafekeep.com',
@@ -48,3 +64,5 @@ module.exports = function settings(plan, port, extra) {
     scenes: extra.scenes.map(line),
   };
 };
+settings.zohoClip = zohoClip;
+module.exports = settings;

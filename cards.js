@@ -62,6 +62,35 @@ function sceneTall(s) {
   <div style="position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;align-items:center;gap:26px">
     <span class="url" style="font-size:34px">${esc(app.url)}</span>${demoPill(24)}</div>`);
 }
+// A recorded clip (card: 'clip'), e.g. another company's own screen: title beside it (16:9) or above it
+// (9:16), a white frame the footage is laid into, and the clip's own pill instead of the demo caption.
+const clipPill = (s, size) => `<span class="pill" style="font-size:${size}px;padding:${size * .45}px ${size * .9}px"><i></i>${esc(s.clip.pill || 'Recorded screen')}</span>`;
+function clipBox(s, fmt) {
+  const [, , cw, ch] = s.clip.crop, a = cw / ch;
+  if (fmt === 'wide') { const h = 820, w = Math.round(h * a / 2) * 2; return { x: 1920 - 96 - w, y: 130, w, h }; }
+  const w = 1000, h = Math.round(w / a / 2) * 2; return { x: 40, y: Math.round((1920 - h) / 2 / 2) * 2 - 20, w, h };
+}
+const clipFrame = (b) => `<div style="position:absolute;left:${b.x - 10}px;top:${b.y - 10}px;width:${b.w + 20}px;height:${b.h + 20}px;border-radius:22px;background:#fff;box-shadow:0 18px 50px rgba(20,40,75,.22)"></div>`;
+function clipWide(s) {
+  const b = clipBox(s, 'wide');
+  return base(1920, 1080, `${clipFrame(b)}
+  <div style="position:absolute;left:120px;top:96px" class="brand"><img src="${icon}" width="84" height="84"><div class="name" style="font-size:46px">${app.nameHtml}</div></div>
+  <div style="position:absolute;left:120px;top:380px;width:${b.x - 200}px">
+    <div style="font-size:72px;font-weight:800;line-height:1.05;letter-spacing:-.02em">${esc(s.title)}</div>
+  </div>
+  <div style="position:absolute;left:120px;bottom:96px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">
+    <span class="url" style="font-size:34px">${esc(app.url)}</span>${clipPill(s, 24)}</div>`);
+}
+function clipTall(s) {
+  const b = clipBox(s, 'tall');
+  return base(1080, 1920, `${clipFrame(b)}
+  <div style="position:absolute;left:0;right:0;top:62px;text-align:center">
+    <div class="brand" style="justify-content:center;gap:14px"><img src="${icon}" width="52" height="52"><div class="name" style="font-size:34px">${app.nameHtml}</div></div>
+    <div style="font-size:76px;font-weight:800;margin-top:26px;letter-spacing:-.02em">${esc(s.label || s.title)}</div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;align-items:center;gap:26px">
+    <span class="url" style="font-size:34px">${esc(app.url)}</span>${clipPill(s, 24)}</div>`);
+}
 function introCard(W, H, tall) {
   const k = tall ? 1.15 : 1;
   return base(W, H, `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px">
@@ -110,6 +139,12 @@ const mask = g => `<!doctype html><html><body style="margin:0;background:#000;wi
   for (const s of app.scenes.filter(s => s.card === 'text')) {
     await shot(textCard(s, 1920, 1080, false), 1920, 1080, `text-${s.id}-wide.png`);
     await shot(textCard(s, 1080, 1920, true), 1080, 1920, `text-${s.id}-tall.png`);
+  }
+  L.clips = {};
+  for (const s of app.scenes.filter(s => s.card === 'clip')) {
+    await shot(clipWide(s), 1920, 1080, `clip-${s.id}-wide.png`);
+    await shot(clipTall(s), 1080, 1920, `clip-${s.id}-tall.png`);
+    L.clips[s.id] = { wide: clipBox(s, 'wide'), tall: clipBox(s, 'tall') };
   }
   await shot(introCard(1920, 1080, false), 1920, 1080, 'intro-wide.png');
   await shot(introCard(1080, 1920, true), 1080, 1920, 'intro-tall.png');

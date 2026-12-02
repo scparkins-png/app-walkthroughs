@@ -19,11 +19,10 @@ module.exports = settings('monitor', 8815, {
         await h.scrollTo('text=Connect my Zoho', 'center'); await h.wait(1000);
       } },
 
-    // Stuart is recording Zoho's real sign-in and Accept screens; until then this card stands in.
-    { id: 'zoho', card: 'text', title: "On Zoho's own page", kicker: 'On Zoho',
-      heading: "Sign in on Zoho's own page, then click Accept",
-      lines: ['We never see your password', 'Every permission is read-only'],
-      say: "Zoho's own sign-in page opens, so we never see your password. Sign in as usual, and Zoho lists what we're asking for. Every permission is read-only: we can view your settings, counts and backup status, never your customers' details. Then click Accept." },
+    // Zoho's real screens, from Stuart's recording (organisation names blurred).
+    { id: 'zoho', card: 'clip', title: "On Zoho's own page", label: "Zoho's own page",
+      clip: settings.zohoClip([[0.5, 3.8], [4.0, 15.9]]),
+      say: "Zoho's own page opens, so we never see your password. If you have more than one organisation, choose the one to check. Zoho then lists what we're asking for, and every permission is read-only. One reads, in Zoho's words, all the resources in a module: we only use it to count your records, never to copy your customers' details. Tick the box, and click Accept." },
 
     { id: 'first', title: 'Your first check', label: 'First check',
       say: "You're back in CRM SafeKeep, and we start your first check straight away. Your organisation's name is at the top, so you know the right Zoho is connected.",
