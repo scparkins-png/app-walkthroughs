@@ -66,7 +66,7 @@ module.exports = topic({
   youtube: {
     title: 'How to write an AI policy for your small business (in about 20 minutes)',
     shortTitle: 'Your AI policy in two steps',
-    link: 'https://aisafekeep.com',
+    link: 'https://aisafekeep.com/ai-policy',
     description: [
       'An AI policy sets out which AI tools your team can use, what information can go into them, who checks the results and what to do when something goes wrong. Keep it short and specific to how your business actually uses AI.',
       'This video shows how AI SafeKeep drafts one from your answers for you to read, change and approve, and how your team then reads and agrees it.',

@@ -72,7 +72,7 @@ module.exports = topic({
   youtube: {
     title: 'What information can your team put into AI? Four colours, free',
     shortTitle: 'Can I put this into AI?',
-    link: 'https://aisafekeep.com',
+    link: 'https://aisafekeep.com/what-data-can-go-into-ai',
     description: [
       'Sort your information into four colours. Green is already public. Amber is business information, or personal information with names taken out. Red is ordinary personal information, only on an approved business account with the right settings. Black, such as health details, passwords and bank details, never goes in.',
       'This video shows how to sort your own examples in AI SafeKeep, agree three golden rules and print a traffic-light card for the wall. It is part of the free Assess plan.',
