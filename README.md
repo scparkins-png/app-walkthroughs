@@ -59,7 +59,7 @@ Needs Node with Playwright, Python 3 and ffmpeg.
 ## How it works
 
 1. `voice.py` reads each scene's line and makes the voiceover with Kokoro, an open-source
-   text-to-speech model that runs offline. The voice is set in the app's `app.js`.
+   text-to-speech model that runs offline. The voice is set in the app's `app.js`. AI SafeKeep topic videos use a male British voice by default; swap now and then with `voice: 'female'` (Stuart, 12 Dec 2026).
 2. `record.js` opens the app at phone size with the demo data loaded, carries out each
    scene's taps (with a visible tap marker) and records it, holding each scene for as long as
    its voice line.
