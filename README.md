@@ -99,6 +99,8 @@ CRM SafeKeep's two walkthroughs share `apps/crmsafekeep-shared`: `demo-server.mj
 fresh in-memory database, a pretend Zoho and eight weeks of made-up history for an invented business, so the live app,
 Zoho and real clients are never touched. Its repo is private, so `run.sh` needs GitHub access to download it (or set `APP_CODE`).
 
+Wide (desktop, 1440 × 900) screenshots for the AI SafeKeep topic pages and guides: `APP_CODE=<ai-pack> node apps/aisafekeep-shared/wide-shots.mjs <folder>` (same demo business and caption; ai-pack keeps them as WebP).
+
 AI SafeKeep topic videos (one per topic page) use the house look in `apps/aisafekeep-shared/topic.js` (Stuart, 12 Dec 2026): intro card, problem card, the walkthrough, a summary card and the outro, in the male voice `bm_george`. The demo server also has a stand-in for the staff email queue, `/__demo/stafflink?n=` and `/__demo/staffanswers`.
 
 AI SafeKeep's help clips share `apps/aisafekeep-shared` in the same way: `demo-server.mjs` runs the real ai-pack code in Node
