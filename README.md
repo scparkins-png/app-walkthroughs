@@ -25,6 +25,12 @@ naming its repo. The tool downloads the latest copy of that repo before recordin
 | AI SafeKeep topic video "Get an AI policy" | `apps/aisafekeep-t-policy` | scparkins-png/ai-pack (private) |
 | AI SafeKeep topic video "What data can go into AI" | `apps/aisafekeep-t-data` | scparkins-png/ai-pack (private) |
 | AI SafeKeep topic video "What AI are staff using" | `apps/aisafekeep-t-staff` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "Where does my business stand with AI" | `apps/aisafekeep-t-check` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "Is our AI tool set up properly" | `apps/aisafekeep-t-tool` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "Show customers or insurers how you handle AI" | `apps/aisafekeep-t-proof` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "Train staff to use AI safely" | `apps/aisafekeep-t-train` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "Trial a new AI tool safely" | `apps/aisafekeep-t-trial` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "Do I need a DPIA for AI" | `apps/aisafekeep-t-dpia` | scparkins-png/ai-pack (private) |
 
 ## What it makes
 

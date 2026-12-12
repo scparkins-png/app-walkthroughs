@@ -76,7 +76,7 @@ module.exports = topic({
   youtube: {
     title: 'How to find out what AI your staff are using (without singling anyone out)',
     shortTitle: 'What AI does your team use?',
-    link: 'https://aisafekeep.com',
+    link: 'https://aisafekeep.com/what-ai-are-staff-using',
     description: [
       "Ask them, in a way that's quick and doesn't single anyone out. AI SafeKeep emails each person a link with four short questions: which AI tools they use, what for, on which account, and what sort of information has gone in. You see team totals only, never one person's answers.",
       'We never connect to your AI tools or see what anyone types into them.',
