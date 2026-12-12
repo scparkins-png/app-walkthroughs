@@ -124,6 +124,8 @@ for fmt, name in (('wide', f'{slug}-walkthrough-16x9.mp4'), ('tall', f'{slug}-sh
 def mmss(t):
     t = int(t); return f'{t // 60}:{t % 60:02}'
 
+VOICE_NOTE = 'An AI-generated voice-over was used, read from the text in this video.'
+
 def youtube():
     # Everything needed to upload both videos, so nothing has to be written by hand each time.
     # Chapters come from the real scene timings; YouTube needs the first at 0:00, three or more, each 10 s+.
@@ -138,10 +140,11 @@ def youtube():
     chapters = '\n'.join(f'{mmss(a)} {n}' for a, n in marks) if len(marks) >= 3 else ''
     link, tags = y.get('link', 'https://' + app['url']), y.get('tags', [])
     note = (app.get('demoLabel') or 'Example screens with demo data') + '.'
+    voice = VOICE_NOTE  # every video here uses the Kokoro AI voice (Stuart, 12 Dec 2026)
     body = '\n\n'.join(y.get('description', []))
     wide = f'{body}\n\nStart free: {link}' + (f'\n\nChapters\n{chapters}' if chapters else '') + \
-        f'\n\n{note} AI SafeKeep is a service of SP Data Consultancy Ltd.\n\n' + ' '.join(y.get('hashtags', []))
-    short = f"{y.get('description', [''])[0]}\n\nStart free: {link}\n\n{note}\n\n" + ' '.join(y.get('hashtags', []) + ['#Shorts'])
+        f'\n\n{note} AI SafeKeep is a service of SP Data Consultancy Ltd.\n\n{voice}\n\n' + ' '.join(y.get('hashtags', []))
+    short = f"{y.get('description', [''])[0]}\n\nStart free: {link}\n\n{note}\n\n{voice}\n\n" + ' '.join(y.get('hashtags', []) + ['#Shorts'])
     tag_line = ', '.join(tags)
     txt = f"""YOUTUBE DETAILS: {app['name']}
 (made by app-walkthroughs; copy each part into YouTube Studio)
