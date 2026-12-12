@@ -22,7 +22,9 @@ naming its repo. The tool downloads the latest copy of that repo before recordin
 | CRM SafeKeep help clip C02 "Connect your Zoho read-only" | `apps/crmsafekeep-c02` | scparkins-png/crm-safekeep (private) |
 | AI SafeKeep help clip A00 "AI SafeKeep in 3 minutes" | `apps/aisafekeep-a00` | scparkins-png/ai-pack (private) |
 | AI SafeKeep help clip A03 "The free AI check" | `apps/aisafekeep-a03` | scparkins-png/ai-pack (private) |
-| AI SafeKeep topic video "Get an AI policy" (looks A, B, C: `VARIANT=a\|b\|c`) | `apps/aisafekeep-t-policy` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "Get an AI policy" | `apps/aisafekeep-t-policy` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "What data can go into AI" | `apps/aisafekeep-t-data` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "What AI are staff using" | `apps/aisafekeep-t-staff` | scparkins-png/ai-pack (private) |
 
 ## What it makes
 
@@ -31,6 +33,7 @@ naming its repo. The tool downloads the latest copy of that repo before recordin
 | `<app>-walkthrough-16x9.mp4` | The full walkthrough for YouTube and myhandyapps.com. Phone beside each scene title. |
 | `<app>-short-9x16.mp4` | YouTube Short / phone version. Short labels in the picture for people watching muted. |
 | `<app>-captions.srt` | Captions for the widescreen video. Upload to YouTube as a subtitle file. |
+| `<app>-youtube.txt` | Only when `app.js` has `youtube`: title, description with chapters (from the real timings), tags and upload settings for both videos. |
 | `thumbnail-16x9.png` | The intro card, usable as a YouTube thumbnail. |
 | `screenshots/` | One phone screenshot per scene, e.g. for the Buy Me a Coffee gallery. |
 
@@ -89,6 +92,8 @@ Add `short: false` to any scene to leave it out of the Short. `demoLabel` in app
 CRM SafeKeep's two walkthroughs share `apps/crmsafekeep-shared`: `demo-server.mjs` runs the real app code in Node with a
 fresh in-memory database, a pretend Zoho and eight weeks of made-up history for an invented business, so the live app,
 Zoho and real clients are never touched. Its repo is private, so `run.sh` needs GitHub access to download it (or set `APP_CODE`).
+
+AI SafeKeep topic videos (one per topic page) use the house look in `apps/aisafekeep-shared/topic.js` (Stuart, 12 Dec 2026): intro card, problem card, the walkthrough, a summary card and the outro, in the male voice `bm_george`. The demo server also has a stand-in for the staff email queue, `/__demo/stafflink?n=` and `/__demo/staffanswers`.
 
 AI SafeKeep's help clips share `apps/aisafekeep-shared` in the same way: `demo-server.mjs` runs the real ai-pack code in Node
 with a fresh in-memory database and an invented business (Larkfield Bookkeeping Ltd). It has no secrets and refuses every

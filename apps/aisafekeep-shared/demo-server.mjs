@@ -13,6 +13,8 @@
 //   /__demo/finish          answers the rest of the AI check for whoever is signed in and opens the 12-month screen
 //   /__demo/finish?goal=1   …and answers that screen too, then opens Results
 //   /__demo/plan?tier=      changes the signed-in business's plan (free | paid | build | managed), as a test account
+//   /__demo/stafflink?n=    opens the nth staff link emailed so far (0 = first), as that person would
+//   /__demo/staffanswers    answers "How you use AI at work" on every staff link emailed so far, then opens Your staff
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,9 +35,15 @@ globalThis.Date = class extends RealDate {
 };
 
 // --- No network: email is accepted and dropped; everything else is refused and logged. ----------------
-globalThis.fetch = async (input) => {
+// Staff links in emails are kept (in memory) so a clip can open one as that person would.
+const staffLinks = [];
+globalThis.fetch = async (input, init = {}) => {
   const u = new URL(typeof input === 'string' ? input : input.url);
-  if (u.hostname.includes('zeptomail')) return Response.json({ data: [{ code: 'EM_104' }] }, { status: 201 });
+  if (u.hostname.includes('zeptomail')) {
+    const m = String(init.body || '').match(/\/s\/[A-Za-z0-9_-]{16,}/);
+    if (m && !staffLinks.includes(m[0])) staffLinks.push(m[0]);
+    return Response.json({ data: [{ code: 'EM_104' }] }, { status: 201 });
+  }
   console.log(`[demo] blocked outgoing request to ${u.hostname}`);
   return Response.json({ demo: true }, { status: 503 });
 };
@@ -58,6 +66,11 @@ function d1() {
 const BASE = `http://localhost:${PORT}`;
 // Demo values only. No ZEPTO_TOKEN, no Stripe, no Turnstile, no HQ key: those features stay switched off.
 const env = { DB: d1(), ADMIN_KEY: 'demo-admin', APP_URL: BASE, SIGNUP_MODE: 'invite' };
+// Staff link emails (0.58.0) go through a queue: this stand-in hands them straight to the Worker's own
+// consumer, which "sends" them through the blocked fetch above. ZEPTO_TOKEN is a dummy so sending is on.
+env.ZEPTO_TOKEN = 'demo-no-email';
+env.STAFF_MAIL = { async send(m) { return this.sendBatch([{ body: m }]); },
+  async sendBatch(msgs) { await worker.queue({ messages: msgs.map((m) => ({ body: m.body, attempts: 1, ack() {}, retry() {} })) }, env, ctx); } };
 const ctx = { waitUntil: (p) => Promise.resolve(p).catch(() => {}), passThroughOnException() {} };
 const call = (p, { jar = '', method = 'GET', form } = {}) => worker.fetch(new Request(BASE + p, {
   method, redirect: 'manual',
@@ -142,6 +155,25 @@ http.createServer(async (req, res) => {
       return send(res, `/signin?t=${(await r.text()).match(/\/signin\?t=([a-f0-9]+)/)[1]}`);
     }
     if (u.pathname === '/__demo/finish') { const g = u.searchParams.has('goal'); await finishCheck(jar, g); return send(res, g ? '/results' : '/check/goal', false); }
+    if (u.pathname === '/__demo/stafflink') {
+      const link = staffLinks[Number(u.searchParams.get('n') || 0)];
+      return send(res, link || '/team/staff', false);
+    }
+    if (u.pathname === '/__demo/staffanswers') {
+      const sets = [
+        { tools: ['chatgpt', 'builtin'], uses: ['emails', 'summaries'], account: ['own_free'], info: ['names'] },
+        { tools: ['copilot'], uses: ['docs'], account: ['work'], info: ['none'] },
+        { tools: ['chatgpt'], uses: ['emails', 'research'], account: ['own_free'], info: ['details'] },
+        { tools: ['gemini', 'chatgpt'], uses: ['summaries'], account: ['unsure'], info: ['unsure'] },
+      ];
+      for (const [i, link] of staffLinks.entries()) {
+        const a = sets[i % sets.length], f = new URLSearchParams();
+        for (const [k, vs] of Object.entries(a)) for (const v of vs) f.append(k, v);
+        await worker.fetch(new Request(`${BASE}${link}/ai-use`, { method: 'POST', redirect: 'manual',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: f }), env, ctx);
+      }
+      return send(res, '/team/staff', false);
+    }
     if (u.pathname === '/__demo/plan') {
       const acc = await accountFor(jar);
       if (acc) await post('/admin/plan', { b: String(acc.business_id), tier: u.searchParams.get('tier') || 'free', source: 'test' }, admin);

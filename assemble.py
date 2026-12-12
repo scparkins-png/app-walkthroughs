@@ -2,13 +2,14 @@
 #   <name>-walkthrough-16x9.mp4   widescreen, phone beside the scene title (YouTube, website)
 #   <name>-short-9x16.mp4         upright Short, with short labels burned in for muted viewing
 #   <name>-captions.srt           captions for the widescreen video (upload to YouTube separately)
+#   <name>-youtube.txt            title, description with chapters, tags and settings, when app.js has `youtube`
 # Usage: python3 assemble.py <app folder> <work folder> <output folder>
 import json, os, re, subprocess, sys
 
 app_dir, work, out_dir = (os.path.abspath(a) for a in sys.argv[1:4])
 os.makedirs(out_dir, exist_ok=True)
 app = json.loads(subprocess.check_output(['node', '-e',
-    "const a=require(process.argv[1]);console.log(JSON.stringify({name:a.name,scenes:a.scenes.map(s=>({id:s.id,say:s.say,card:s.card||null,clip:s.clip||null,short:s.short!==false}))}))",
+    "const a=require(process.argv[1]);console.log(JSON.stringify({name:a.name,url:a.url,youtube:a.youtube||null,demoLabel:a.demoLabel||null,scenes:a.scenes.map(s=>({id:s.id,title:s.title||s.id,say:s.say,card:s.card||null,clip:s.clip||null,short:s.short!==false}))}))",
     os.path.join(app_dir, 'app.js')]))
 timings = json.load(open(os.path.join(work, 'timings.json')))
 voice = json.load(open(os.path.join(work, 'voice', 'durations.json')))
@@ -120,6 +121,63 @@ for fmt, name in (('wide', f'{slug}-walkthrough-16x9.mp4'), ('tall', f'{slug}-sh
         if fmt == 'tall' and not s['short']: continue   # scenes marked short: false stay out of the Short
         print(f'{fmt:<5} {s["id"]}'); files.append(segment(s, fmt))
     join(files, os.path.join(out_dir, name))
+def mmss(t):
+    t = int(t); return f'{t // 60}:{t % 60:02}'
+
+def youtube():
+    # Everything needed to upload both videos, so nothing has to be written by hand each time.
+    # Chapters come from the real scene timings; YouTube needs the first at 0:00, three or more, each 10 s+.
+    y = app['youtube']
+    if not y: return
+    marks, t = [], 0.0
+    for s in app['scenes']:
+        name = 'Intro' if s['card'] == 'intro' else ('Where to start' if s['card'] == 'outro' else s['title'])
+        if not marks or t - marks[-1][0] >= 10: marks.append((t, name))
+        t += timings[s['id']]['duration']
+    if marks and t - marks[-1][0] < 10 and len(marks) > 1: marks.pop()
+    chapters = '\n'.join(f'{mmss(a)} {n}' for a, n in marks) if len(marks) >= 3 else ''
+    link, tags = y.get('link', 'https://' + app['url']), y.get('tags', [])
+    note = (app.get('demoLabel') or 'Example screens with demo data') + '.'
+    body = '\n\n'.join(y.get('description', []))
+    wide = f'{body}\n\nStart free: {link}' + (f'\n\nChapters\n{chapters}' if chapters else '') + \
+        f'\n\n{note} AI SafeKeep is a service of SP Data Consultancy Ltd.\n\n' + ' '.join(y.get('hashtags', []))
+    short = f"{y.get('description', [''])[0]}\n\nStart free: {link}\n\n{note}\n\n" + ' '.join(y.get('hashtags', []) + ['#Shorts'])
+    tag_line = ', '.join(tags)
+    txt = f"""YOUTUBE DETAILS: {app['name']}
+(made by app-walkthroughs; copy each part into YouTube Studio)
+
+== Widescreen video: {slug}-walkthrough-16x9.mp4 ==
+Title ({len(y['title'])} of 100):
+{y['title']}
+
+Description:
+{wide}
+
+Tags ({len(tag_line)} of 500 characters):
+{tag_line}
+
+Thumbnail: thumbnail-16x9.png
+Subtitles: {slug}-captions.srt (Subtitles > Add language: English (United Kingdom) > Upload file > With timing)
+Playlist: AI SafeKeep: how to
+Audience: No, it's not made for kids
+Category: Science & Technology
+Video language: English (United Kingdom)
+Licence: Standard YouTube licence
+Altered or synthetic content: Yes (the voice is AI-generated)
+Visibility: Public (or Scheduled)
+
+== Short: {slug}-short-9x16.mp4 ==
+Title:
+{y.get('shortTitle', y['title'])}
+
+Description:
+{short}
+
+Same tags, audience, category, language and AI-voice answer as above.
+"""
+    open(os.path.join(out_dir, f'{slug}-youtube.txt'), 'w').write(txt)
+
 captions()
+youtube()
 total = sum(timings[s['id']]['duration'] for s in app['scenes'])
 print(f'done: {total:.1f}s per video ->', out_dir)
