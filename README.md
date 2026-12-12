@@ -22,6 +22,7 @@ naming its repo. The tool downloads the latest copy of that repo before recordin
 | CRM SafeKeep help clip C02 "Connect your Zoho read-only" | `apps/crmsafekeep-c02` | scparkins-png/crm-safekeep (private) |
 | AI SafeKeep help clip A00 "AI SafeKeep in 3 minutes" | `apps/aisafekeep-a00` | scparkins-png/ai-pack (private) |
 | AI SafeKeep help clip A03 "The free AI check" | `apps/aisafekeep-a03` | scparkins-png/ai-pack (private) |
+| AI SafeKeep topic video "Get an AI policy" (looks A, B, C: `VARIANT=a\|b\|c`) | `apps/aisafekeep-t-policy` | scparkins-png/ai-pack (private) |
 
 ## What it makes
 
