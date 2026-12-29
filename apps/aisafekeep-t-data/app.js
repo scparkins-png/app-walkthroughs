@@ -47,7 +47,7 @@ module.exports = topic({
       } },
 
     { id: 'rules', title: 'Your golden rules', label: 'Golden rules',
-      say: 'Then agree three golden rules: who your AI lead is, and which AI tools your team uses for work.',
+      say: 'Then agree three golden rules: who is in charge of AI, and which AI tools your team uses for work.',
       run: async (p, h) => {
         await h.go('pack/rules'); await h.wait(1200);
         await h.scrollTo('input[name="lead"]', 'center'); await h.wait(500);
