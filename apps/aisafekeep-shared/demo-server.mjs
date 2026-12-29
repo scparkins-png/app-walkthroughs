@@ -49,6 +49,7 @@ globalThis.fetch = async (input, init = {}) => {
 };
 
 const worker = (await import(pathToFileURL(path.join(CODE, 'src/worker/index.js')).href)).default;
+const { TERMS_VERSION } = await import(pathToFileURL(path.join(CODE, 'src/worker/terms.js')).href).catch(() => ({}));
 
 // --- Small D1 stand-in on SQLite (as ai-pack's own scripts/local-check.mjs) ---------------------------
 function d1() {
@@ -148,6 +149,8 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, BASE);
     const jar = String(req.headers.cookie || '');
     if (u.pathname === '/__demo/health') { res.writeHead(200); return res.end('ok'); }
+    // The invented business has already accepted the terms, so that page never interrupts a recording.
+    if (TERMS_VERSION) await env.DB.prepare("UPDATE accounts SET terms_version = ?, terms_at = '2026-11-24T10:00:00Z', terms_how = 'signup' WHERE terms_version IS NULL").bind(TERMS_VERSION).run();
     if (u.pathname === '/__demo/new') return send(res, await inviteLink(`new${++n}@larkfield-bookkeeping.example`));
     if (u.pathname === '/__demo/signin') {
       const acc = await env.DB.prepare('SELECT id FROM accounts WHERE email = ?').bind(OWNER).first();
