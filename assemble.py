@@ -124,7 +124,7 @@ for fmt, name in (('wide', f'{slug}-walkthrough-16x9.mp4'), ('tall', f'{slug}-sh
 def mmss(t):
     t = int(t); return f'{t // 60}:{t % 60:02}'
 
-VOICE_NOTE = 'An AI-generated voice-over was used, read from the text in this video.'
+VOICE_NOTE = 'The voice in this video is AI-generated. The screens are from the real app, with made-up demo data.'
 
 def youtube():
     # Everything needed to upload both videos, so nothing has to be written by hand each time.
