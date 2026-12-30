@@ -118,9 +118,17 @@ async function finishCheck(jar, withGoal = true) {
   if (withGoal) await post('/check/goal', { goal: GOAL }, jar);
 }
 
+// Every demo account has accepted the current terms, as at sign-up.
+async function acceptTerms() {
+  if (TERMS_VERSION) await env.DB.prepare("UPDATE accounts SET terms_version = ?, terms_at = '2026-11-24T10:00:00Z', terms_how = 'signup' WHERE terms_version IS NULL").bind(TERMS_VERSION).run();
+}
+
 async function build() {
   admin = cookieOf(await post('/admin/login', { key: 'demo-admin' }));
   const owner = cookieOf(await call(await inviteLink(OWNER)));
+  // Accept the terms before anything else (30 Dec 2026): until then the app sends every signed-in page and form
+  // to /terms, so the AI check below was never saved and the demo business looked brand new.
+  await acceptTerms();
   await post('/check/start', { start: START }, owner);
   await finishCheck(owner);
   await call('/', { jar: owner });
@@ -131,6 +139,10 @@ async function build() {
 }
 
 await build();
+{ // Stop here if the ready-made business isn't ready, rather than recording empty screens.
+  const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM ai_checks WHERE completed_at IS NOT NULL').first()).n;
+  if (!n) { console.error('The demo business has no finished AI check: the app has changed since this was written.'); process.exit(1); }
+}
 console.log(`AI SafeKeep demo (${PLAN}) ready on ${BASE}`);
 
 // --- Static files: on Cloudflare these come from ai-pack's assets/ folder before the Worker runs. ------
@@ -150,7 +162,7 @@ http.createServer(async (req, res) => {
     const jar = String(req.headers.cookie || '');
     if (u.pathname === '/__demo/health') { res.writeHead(200); return res.end('ok'); }
     // The invented business has already accepted the terms, so that page never interrupts a recording.
-    if (TERMS_VERSION) await env.DB.prepare("UPDATE accounts SET terms_version = ?, terms_at = '2026-11-24T10:00:00Z', terms_how = 'signup' WHERE terms_version IS NULL").bind(TERMS_VERSION).run();
+    await acceptTerms();
     if (u.pathname === '/__demo/new') return send(res, await inviteLink(`new${++n}@larkfield-bookkeeping.example`));
     if (u.pathname === '/__demo/signin') {
       const acc = await env.DB.prepare('SELECT id FROM accounts WHERE email = ?').bind(OWNER).first();
