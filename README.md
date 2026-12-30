@@ -116,3 +116,20 @@ British voices available: `bf_emma`, `bf_isabella`, `bf_alice`, `bf_lily`, `bm_g
 `bm_lewis`, `bm_daniel`, `bm_fable`.
 
 © 2026 Stuart Parkins. All rights reserved.
+
+## The studio look (30 December 2026)
+
+A better-made option for an app's video: smooth zooms to what's being talked about, the rest dimmed, taps you can see on a phone, key points that build with the voice, an upright version laid out for a phone with large captions, and a designed thumbnail. An app chooses it by having a `studio.js` in its folder. `run.sh` and every other app's videos are unchanged.
+
+```
+APP_CODE=<ai-pack folder> ./studio.sh aisafekeep-t-data            # everything
+APP_CODE=<ai-pack folder> ./studio.sh aisafekeep-t-data prepare    # voice, screens and stills only: look at these first
+```
+
+Then `wide`, `tall` and `finish` one at a time. Files go to `output/studio-<app>/`, stills to `.work/studio-<app>/stills/`.
+
+- **How it works:** the app's screens are photographed (phone at 3x, laptop at 2x), then `studio/stage.js` moves around them in time with each spoken line. `studio/build.js` has the steps and `studio/voice.py` the voice.
+- **In `studio.js`:** each scene has a `kicker`, `title`, `items` and `lines`. A line's `do` list says what happens and when (`at` is how far through the line, 0 to 1): `show` a screen, `look` at a named part, `tap` it. A screen called `x-m` is the phone copy of `x`, used by the upright version by itself.
+- **Held wording:** the render stops if a price, "Allowed for now", "Decide what to do" or the Decisions link would be in the picture (`HELD` in `studio/build.js`).
+- **AI SafeKeep videos using it:** `aisafekeep-t-data`, `aisafekeep-a00`, `aisafekeep-t-policy`. The demo business's steps are in `apps/aisafekeep-shared/studio-demo.js`.
+- No music in the file: Stuart adds it in YouTube.
