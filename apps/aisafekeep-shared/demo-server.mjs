@@ -12,6 +12,7 @@
 //   /__demo/signin          the owner of the ready-made demo business
 //   /__demo/finish          answers the rest of the AI check for whoever is signed in and opens the 12-month screen
 //   /__demo/finish?goal=1   …and answers that screen too, then opens Results
+//   /__demo/days?n=14      moves the demo's clock forward that many days, then opens Home
 //   /__demo/plan?tier=      changes the signed-in business's plan (free | paid | build | managed), as a test account
 //   /__demo/stafflink?n=    opens the nth staff link emailed so far (0 = first), as that person would
 //   /__demo/staffanswers    answers "How you use AI at work" on every staff link emailed so far, then opens Your staff
@@ -28,7 +29,7 @@ if (!CODE) { console.error('Set APP_CODE to the ai-pack folder'); process.exit(1
 
 // --- Fixed clock: 24 Nov 2026, 10:00 UK time, then runs normally (dates on screen stay the same). ----
 const RealDate = Date;
-const offset = RealDate.UTC(2026, 10, 24, 10, 0, 0) - RealDate.now();
+let offset = RealDate.UTC(2026, 10, 24, 10, 0, 0) - RealDate.now();
 globalThis.Date = class extends RealDate {
   constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + offset); }
   static now() { return RealDate.now() + offset; }
@@ -169,6 +170,7 @@ http.createServer(async (req, res) => {
       const r = await post('/admin/link', { a: String(acc.id) }, admin);
       return send(res, `/signin?t=${(await r.text()).match(/\/signin\?t=([a-f0-9]+)/)[1]}`);
     }
+    if (u.pathname === '/__demo/days') { offset += (Number(u.searchParams.get('n')) || 0) * 864e5; return send(res, '/', false); }
     if (u.pathname === '/__demo/finish') { const g = u.searchParams.has('goal'); await finishCheck(jar, g); return send(res, g ? '/results' : '/check/goal', false); }
     if (u.pathname === '/__demo/stafflink') {
       const link = staffLinks[Number(u.searchParams.get('n') || 0)];
