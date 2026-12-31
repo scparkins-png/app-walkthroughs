@@ -117,7 +117,7 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
 
 (async () => {
   const name = def.file;
-  if (step === 'script') fs.writeFileSync(path.join(work, 'script.json'), JSON.stringify({ voice: def.voice, speed: def.speed, scenes: def.scenes.map((s) => ({ lines: s.lines.map((l) => ({ say: l.say, tts: l.tts })) })) }));
+  if (step === 'script') fs.writeFileSync(path.join(work, 'script.json'), JSON.stringify({ voice: def.voice, speed: def.speed, scenes: def.scenes.map((s) => ({ lines: s.lines.map((l) => ({ say: l.say, tts: l.tts || l.say.replace(/\u00a0/g, ' ') })) })) }));
   else if (step === 'capture') await capture();
   else if (step === 'stills') {   // stills <times|scenes> [wide|tall]: "scenes" = near the end of every spoken line
     const fmt = a2 || 'wide', p = plan(fmt), b = await chromium.launch(BR), pg = await stagePage(b, p, fmt); await guard(pg, p);

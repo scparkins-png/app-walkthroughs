@@ -2,6 +2,7 @@
 const APPROVE = 'action=approve&approved_by=Sam+Fielding%2C+Director&confirm=yes';
 const STAFF = ['Jo Brown, jo@larkfield-bookkeeping.example, Office', 'Amir Shah, amir@larkfield-bookkeeping.example, Bookkeeping', 'Priya Patel, priya@larkfield-bookkeeping.example, Payroll', 'Tom Reed, tom@larkfield-bookkeeping.example, Bookkeeping'];
 module.exports = {
+  STAFF,
   tool: (h) => h.post('/pack/tools', 'name=ChatGPT+Team&purpose=Drafting+emails+and+summaries&account=business'),
   async colours(h) { await h.go('pack/data'); await h.tap('button:has-text("Confirm these colours")'); await h.post('/pack/rules', 'lead=Jo+Brown&tools=ChatGPT+Team'); },
   // Every check answered, as someone who has been through the settings would.
