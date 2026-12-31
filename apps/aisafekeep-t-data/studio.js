@@ -33,8 +33,8 @@ module.exports = {
       graphic: ({ tall, img, states }) => { const b = states.print.boxes.card, W = tall ? 900 : 1180, k = W / (b.w + 24), H = (b.h + 20) * k;
         return `<div class="center" style="${tall ? '' : 'padding-top:120px;padding-bottom:110px'}"><div class="paper" data-l="0" data-a="paper" data-k=".7" style="width:${W}px;height:${Math.min(H, tall ? 900 : 760)}px"><img src="${img('print')}" style="width:${1440 * k}px;left:${-(b.x - 12) * k}px;top:${-(b.y - 5) * k}px"></div></div>`; } },
 
-    { chapter: 'Find it in Set up', kicker: 'Free, in Set up', title: 'Confirm what can go in', items: [{ icon: '3', text: 'Step 3 of Set up', sub: 'About 2 minutes', l: 0, d: .9 }], lines: [
-      { say: 'In AI SafeKeep, open Set up and choose Confirm what can go into AI. It is free, and takes about two minutes.', do: [{ show: 'setup' }, { at: .32, look: 'step3' }, { at: .62, tap: 'step3' }] } ] },
+    { chapter: 'Find it in Set up', kicker: 'Free, in Set up', title: 'Confirm what can go in', items: [{ icon: '3', text: 'Step 3 of Set up', l: 0, d: .9 }], lines: [
+      { say: 'In AI SafeKeep, open Set up and choose Confirm what can go into AI. It is part of the free plan.', do: [{ show: 'setup' }, { at: .32, look: 'step3' }, { at: .62, tap: 'step3' }] } ] },
 
     { chapter: 'The four colours', kicker: 'Suggested for you', title: 'Four colours, four lists', items: [
       { icon: 'black', text: 'Black', sub: 'Never goes in', l: 1 }, { icon: 'red', text: 'Red', sub: 'Approved tools only', l: 2 }, { icon: 'amber', text: 'Amber', sub: 'Use with care', l: 3 }, { icon: 'green', text: 'Green', sub: 'Fine to use', l: 4 } ], lines: [
